@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grillfest på landet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f0e8;
+    color: #3a2e20;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  header {
+    background: #4a7c59;
+    color: #fff;
+    padding: 20px 24px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: 0.5px; }
+  header .date { font-size: 0.85rem; opacity: 0.85; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #4a7c59;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e8b84b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .badge {
+    font-size: 0.7rem;
+    background: #e8b84b;
+    color: #3a2e20;
+    border-radius: 10px;
+    padding: 1px 8px;
+    font-weight: 500;
+  }
+  .input-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .input-row input, .input-row select {
+    flex: 1;
+    min-width: 80px;
+    padding: 8px 10px;
+    border: 1px solid #d9d0c4;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    background: #faf8f5;
+    color: #3a2e20;
+  }
+  .input-row input:focus, .input-row select:focus {
+    outline: none;
+    border-color: #4a7c59;
+    box-shadow: 0 0 0 2px rgba(74,124,89,0.15);
+  }
+  .btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-primary { background: #4a7c59; color: #fff; }
+  .btn-primary:hover { background: #3d6a4b; }
+  .btn-small {
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    background: none;
+    border: 1px solid #d9d0c4;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #3a2e20;
+  }
+  .btn-small:hover { background: #f5f0e8; }
+  .btn-danger { background: #c0392b; color: #fff; border: none; }
+  .btn-danger:hover { background: #a93226; }
+  .item-list { list-style: none; }
+  .item-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px;
+    border-bottom: 1px solid #f0ebe3;
+    font-size: 0.87rem;
+  }
+  .item-list li:last-child { border-bottom: none; }
+  .item-list li .tag {
+    font-size: 0.65rem;
+    background: #e8b84b;
+    color: #3a2e20;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .item-list li .tag-green {
+    background: #4a7c59;
+    color: #fff;
+  }
+  .item-list li .actions { margin-left: auto; display: flex; gap: 4px; }
+  .status-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+  .status-yes { background: #4a7c59; }
+  .status-no { background: #c0392b; }
+  .status-unanswered { background: #d9d0c4; }
+  .small-input { width: 70px; flex: none !important; }
+  .mt-8 { margin-top: 8px; }
+  .text-sm { font-size: 0.8rem; color: #7a6e5e; }
+  .inline-flex { display: inline-flex; align-items: center; gap: 4px; }
+  input[type="checkbox"] { accent-color: #4a7c59; }
+  .empty-msg { color: #7a6e5e; font-size: 0.85rem; font-style: italic; padding: 8px 0; }
+  .collapsible-header {
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: #4a7c59;
+    font-size: 0.85rem;
+    margin-top: 8px;
+    padding: 4px 0;
+  }
+  .collapsible-header:first-child { margin-top: 0; }
+  .collapsible-header .arrow { transition: transform 0.15s; font-size: 0.7rem; }
+  .collapsible-header .arrow.open { transform: rotate(90deg); }
+  .collapsible-content { overflow: hidden; }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0 3px 16px;
+    font-size: 0.85rem;
+  }
+  .menu-item .cat-tag {
+    font-size: 0.6rem;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #f0ebe3;
+    color: #7a6e5e;
+    font-weight: 500;
+  }
+  .allergy-note {
+    font-size: 0.75rem;
+    color: #c0392b;
+    font-style: italic;
+    margin-left: 4px;
+  }
+  .vegetarian-note {
+    font-size: 0.75rem;
+    color: #4a7c59;
+    font-weight: 500;
+    margin-left: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div>
+    <h1>🔥 Grillfest på landet</h1>
+    <div class="date">En planeringsapp för dig</div>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- ===== GÄSTER ===== -->
+  <div class="card">
+    <h2>👥 Gäster</h2>
+    <div class="input-row">
+      <input type="text" id="guestName" placeholder="Namn" autocomplete="off">
+      <button class="btn btn-primary" onclick="addGuest()">Lägg till</button>
+    </div>
+    <ul class="item-list" id="guestList"></ul>
+  </div>
+
+  <!-- ===== MENY ===== -->
+  <div class="card">
+    <h2>🥩 Meny <span class="badge" id="menuCount">0</span></h2>
+    <div class="input-row">
+      <input type="text" id="menuItemName" placeholder="Ny rätt" autocomplete="off">
+      <select id="menuItemCategory">
+        <option value="meat">Kött</option>
+        <option value="vegetarian">Vegetariskt</option>
+        <option value="sides">Tillbehör</option>
+        <option value="sauces">Såser</option>
+        <option value="drinks">Dryck</option>
+        <option value="dessert">Dessert</option>
+      </select>
+      <button class="btn btn-primary" onclick="addCustomMenuItem()">+</button>
+    </div>
+    <div id="menuList"></div>
+  </div>
+
+  <!-- ===== ATT GÖRA ===== -->
+  <div class="card">
+    <h2>✅ Att göra</h2>
+    <div class="input-row">
+      <input type="text" id="todoInput" placeholder="T.ex. Handla, städa..." autocomplete="off">
+      <button class="btn btn-primary" onclick="addTodo()">Lägg till</button>
+    </div>
+    <ul class="item-list" id="todoList"></ul>
+  </div>
+
+  <!-- ===== TIDLINJE ===== -->
+  <div class="card">
+    <h2>⏰ Tidlinje</h2>
+    <div class="input-row">
+      <input type="time" id="timelineTime" class="small-input" value="12:00">
+      <input type="text" id="timelineActivity" placeholder="Aktivitet" autocomplete="off">
+      <button class="btn btn-primary" onclick="addTimeline()">+</button>
+    </div>
+    <ul class="item-list" id="timelineList"></ul>
+  </div>
+
+</div>
+
+<div style="text-align:center; margin-top: 20px; font-size:0.75rem; color:#7a6e5e;">
+  All data sparas automatiskt i din webbläsare.
+</div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const DEFAULT_MENU = [
+  { name: 'Fläskkarré', cat: 'meat' },
+  { name: 'Kycklingspett', cat: 'meat' },
+  { name: 'Hamburgare', cat: 'meat' },
+  { name: 'Korv', cat: 'meat' },
+  { name: 'Majskolvar', cat: 'vegetarian' },
+  { name: 'Halloumi', cat: 'vegetarian' },
+  { name: 'Vegoburgare', cat: 'vegetarian' },
+  { name: 'Grillad aubergine', cat: 'vegetarian' },
+  { name: 'Potatissallad', cat: 'sides' },
+  { name: 'Coleslaw', cat: 'sides' },
+  { name: 'Bröd & smör', cat: 'sides' },
+  { name: 'Sallad', cat: 'sides' },
+  { name: 'Bearnaise', cat: 'sauces' },
+  { name: 'Grillkryddssmör', cat: 'sauces' },
+  { name: 'Aioli', cat: 'sauces' },
+  { name: 'Ketchup/Senap', cat: 'sauces' },
+  { name: 'Öl', cat: 'drinks' },
+  { name: 'Cider', cat: 'drinks' },
+  { name: 'Läsk', cat: 'drinks' },
+  { name: 'Vatten', cat: 'drinks' },
+  { name: 'Jordgubbar & grädde', cat: 'dessert' },
+  { name: 'Glass', cat: 'dessert' },
+  { name: 'Smulpaj', cat: 'dessert' },
+];
+
+const CAT_LABELS = {
+  meat: 'Kött', vegetarian: 'Vegetariskt', sides: 'Tillbehör',
+  sauces: 'Såser', drinks: 'Dryck', dessert: 'Dessert'
+};
+
+const CAT_ORDER = ['meat','vegetarian','sides','sauces','drinks','dessert'];
+
+function loadData() {
+  const raw = localStorage.getItem('partyPlanner');
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      if (d.guests && d.todos && d.timeline && d.menu) return d;
+    } catch(e) {}
+  }
+  return {
+    guests: [],
+    todos: [],
+    timeline: [],
+    menu: DEFAULT_MENU.map((m, i) => ({ id: 'm_' + i, name: m.name, category: m.cat, selected: true }))
+  };
+}
+
+function saveData() {
+  localStorage.setItem('partyPlanner', JSON.stringify(data));
+}
+
+let data = loadData();
+
+// ===== GUESTS =====
+function addGuest() {
+  const nameEl = document.getElementById('guestName');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  if (data.guests.some(g => g.name.toLowerCase() === name.toLowerCase())) {
+    alert('Den gästen finns redan!');
+    return;
+  }
+  data.guests.push({ id: Date.now().toString(), name, status: 'unanswered', allergies: '', vegetarian: false });
+  nameEl.value = '';
+  saveData(); renderAll();
+}
+
+function removeGuest(id) {
+  data.guests = data.guests.filter(g => g.id !== id);
+  saveData(); renderAll();
+}
+
+function updateGuestStatus(id, val) {
+  const g = data.guests.find(g => g.id === id);
+  if (g) { g.status = val; saveData(); renderAll(); }
+}
+
+function updateGuestAllergies(id, val) {
+  const g = data.guests.find(g => g.id === id);
+  if (g) { g.allergies = val; saveData(); }
+}
+
+function toggleGuestVegetarian(id) {
+  const g = data.guests.find(g => g.id === id);
+  if (g) { g.vegetarian = !g.vegetarian; saveData(); renderAll(); }
+}
+
+function renderGuests() {
+  const el = document.getElementById('guestList');
+  if (data.guests.length === 0) {
+    el.innerHTML = '<li class="empty-msg">Inga gäster tillagda än.</li>';
+    return;
+  }
+  el.innerHTML = data.guests.map(g => {
+    const statusOptions = ['unanswered','yes','no'].map(s =>
+      `<option value="${s}"${g.status===s?' selected':''}>${s==='unanswered'?'Obesvarat':s==='yes'?'Kommer':'Kommer inte'}</option>`
+    ).join('');
+    const veg = g.vegetarian ? '<span class="vegetarian-note">🥦 Veg</span>' : '';
+    return `<li>
+      <span class="status-dot status-${g.status}"></span>
+      <strong>${esc(g.name)}</strong>${veg}
+      <select onchange="updateGuestStatus('${g.id}',this.value)" style="font-size:0.75rem;padding:2px 4px;border:1px solid #d9d0c4;border-radius:4px;">${statusOptions}</select>
+      <input type="text" value="${esc(g.allergies)}" placeholder="Allergier" style="flex:1;min-width:60px;padding:3px 6px;font-size:0.75rem;border:1px solid #d9d0c4;border-radius:4px;background:#faf8f5;" onchange="updateGuestAllergies('${g.id}',this.value)">
+      <label class="inline-flex" style="font-size:0.75rem;white-space:nowrap;">
+        <input type="checkbox" ${g.vegetarian?'checked':''} onchange="toggleGuestVegetarian('${g.id}')"> Veg
+      </label>
+      <div class="actions">
+        <button class="btn-small btn-danger" onclick="removeGuest('${g.id}')">✕</button>
+      </div>
+    </li>`;
+  }).join('');
+}
+
+// ===== MENU =====
+function addCustomMenuItem() {
+  const nameEl = document.getElementById('menuItemName');
+  const catEl = document.getElementById('menuItemCategory');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  data.menu.push({ id: 'm_' + Date.now(), name, category: catEl.value, selected: true });
+  nameEl.value = '';
+  saveData(); renderAll();
+}
+
+function removeMenuItem(id) {
+  data.menu = data.menu.filter(m => m.id !== id);
+  saveData(); renderAll();
+}
+
+function toggleMenuItem(id) {
+  const m = data.menu.find(m => m.id === id);
+  if (m) { m.selected = !m.selected; saveData(); renderAll(); }
+}
+
+function renderMenu() {
+  const el = document.getElementById('menuList');
+  const selected = data.menu.filter(m => m.selected);
+  document.getElementById('menuCount').textContent = selected.length;
+
+  // group by category
+  const grouped = {};
+  CAT_ORDER.forEach(c => grouped[c] = []);
+  data.menu.forEach(m => {
+    if (!grouped[m.category]) grouped[m.category] = [];
+    grouped[m.category].push(m);
+  });
+
+  let html = '';
+  CAT_ORDER.forEach(cat => {
+    const items = grouped[cat] || [];
+    if (items.length === 0) return;
+    const label = CAT_LABELS[cat] || cat;
+    html += `<div class="collapsible-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.arrow').classList.toggle('open')">
+      <span class="arrow">▶</span> ${label} <span class="text-sm">(${items.filter(i=>i.selected).length}/${items.length})</span>
+    </div>`;
+    html += `<div class="collapsible-content">`;
+    items.forEach(m => {
+      const checked = m.selected ? 'checked' : '';
+      const isDefault = m.id && m.id.startsWith('m_') && parseInt(m.id.split('_')[1]) < DEFAULT_MENU.length;
+      html += `<div class="menu-item">
+        <input type="checkbox" ${checked} onchange="toggleMenuItem('${m.id}')">
+        <span style="${m.selected?'':'text-decoration:line-through;color:#aaa;'}">${esc(m.name)}</span>
+        ${!isDefault ? `<button class="btn-small" onclick="removeMenuItem('${m.id}')">✕</button>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  el.innerHTML = html || '<div class="empty-msg">Inga rätter i menyn.</div>';
+}
+
+// ===== TODOS =====
+function addTodo() {
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  data.todos.push({ id: Date.now().toString(), text, done: false });
+  input.value = '';
+  saveData(); renderAll();
+}
+
+function removeTodo(id) {
+  data.todos = data.todos.filter(t => t.id !== id);
+  saveData(); renderAll();
+}
+
+function toggleTodo(id) {
+  const t = data.todos.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveData(); renderAll(); }
+}
+
+function renderTodos() {
+  const el = document.getElementById('todoList');
+  if (data.todos.length === 0) {
+    el.innerHTML = '<li class="empty-msg">Inga tasks än.</li>';
+    return;
+  }
+  el.innerHTML = data.todos.map(t => `<li>
+    <input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo('${t.id}')">
+    <span style="${t.done?'text-decoration:line-through;color:#aaa;':''}">${esc(t.text)}</span>
+    <div class="actions">
+      <button class="btn-small btn-danger" onclick="removeTodo('${t.id}')">✕</button>
+    </div>
+  </li>`).join('');
+}
+
+// ===== TIMELINE =====
+function addTimeline() {
+  const time = document.getElementById('timelineTime').value;
+  const activity = document.getElementById('timelineActivity').value.trim();
+  if (!activity) return;
+  data.timeline.push({ id: Date.now().toString(), time, activity });
+  document.getElementById('timelineActivity').value = '';
+  saveData(); renderAll();
+}
+
+function removeTimeline(id) {
+  data.timeline = data.timeline.filter(t => t.id !== id);
+  saveData(); renderAll();
+}
+
+function renderTimeline() {
+  const el = document.getElementById('timelineList');
+  if (data.timeline.length === 0) {
+    el.innerHTML = '<li class="empty-msg">Inga tider inlagda än.</li>';
+    return;
+  }
+  const sorted = [...data.timeline].sort((a, b) => a.time.localeCompare(b.time));
+  el.innerHTML = sorted.map(t => `<li>
+    <span class="tag tag-green">${esc(t.time)}</span>
+    <strong>${esc(t.activity)}</strong>
+    <div class="actions">
+      <button class="btn-small btn-danger" onclick="removeTimeline('${t.id}')">✕</button>
+    </div>
+  </li>`).join('');
+}
+
+// ===== UTILITY =====
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function renderAll() {
+  renderGuests();
+  renderMenu();
+  renderTodos();
+  renderTimeline();
+}
+
+// ===== ENTER KEY SUPPORT =====
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+  document.getElementById('guestName').addEventListener('keydown', e => { if (e.key === 'Enter') addGuest(); });
+  document.getElementById('menuItemName').addEventListener('keydown', e => { if (e.key === 'Enter') addCustomMenuItem(); });
+  document.getElementById('todoInput').addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+  document.getElementById('timelineActivity').addEventListener('keydown', e => { if (e.key === 'Enter') addTimeline(); });
+});
+</script>
+</body>
+</html>
